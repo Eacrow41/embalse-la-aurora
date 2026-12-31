@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Embalse La Aurora</title>
+<meta name="claude:search" content="Juego educativo de cálculo integral en español. Un equipo de uno a cuatro jugadores opera una represa durante una noche de tormenta y supera ocho misiones con sumas de Riemann, sustitución, partes, áreas y volúmenes. Muestra una represa ilustrada de noche con el nivel del agua subiendo y una consola clara debajo. Juego serio, simulador, serious game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Noche de tormenta sobre concreto: petróleo profundo, concreto claro, rojo de alarma */
+:root{color-scheme:light;--noche:#0e2a2d;--hondo:#081b1e;--agua:#3d9c97;--conc:#e8e2d5;--conc2:#d6cebd;--papel:#f7f3ea;--ink:#172a2b;--gris:#4e5d5b;--rojo:#d8392b;--ok:#1d6f62}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--conc);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip;color-scheme:light}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:2px solid var(--ink);background:var(--papel);border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}
+button:hover:not(:disabled){background:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--rojo);border-color:var(--rojo);color:#fff}
+button.pri:hover:not(:disabled){background:#b92c20}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+math{font-size:1.12em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#escena{position:relative;background:var(--hondo);height:clamp(250px,40vw,440px);overflow:hidden}
+#escena svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.jugando #escena{height:clamp(210px,30vw,360px)}
+body.practica .solo{display:none}
+#lluvia line{stroke:#cfe6e2;stroke-width:1.6;opacity:.35}
+#lluvia{animation:cae .7s linear infinite}
+@keyframes cae{to{transform:translate(-40px,200px)}}
+#rayo{opacity:0;animation:ray 11s infinite}
+@keyframes ray{0%,92%,94%,100%{opacity:0}93%,95%{opacity:.9}}
+#agua{transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
+#olas{animation:ola 5s ease-in-out infinite alternate}
+@keyframes ola{to{transform:translateX(-40px)}}
+#chorro{opacity:0;transition:opacity .5s}#chorro.on{opacity:1}
+#temblor.on{animation:tem .12s 12}
+@keyframes tem{50%{transform:translate(5px,-3px)}}
+#hud{position:absolute;inset:auto 0 0 0;display:none;gap:8px 28px;flex-wrap:wrap;padding:10px max(16px,4vw);background:rgba(8,27,30,.82);color:#f7f3ea;align-items:center}
+body.jugando #hud{display:flex}
+#hud b{font:700 24px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+#hud span{font-size:14px}
+#barra{flex:1 1 180px;height:14px;background:#24474a;border-radius:3px;overflow:hidden}
+#barra i{display:block;height:100%;background:var(--agua);transition:width 1.2s}
+#barra i.alto{background:#ff6a5a}
+#son{position:absolute;top:12px;right:12px;background:rgba(8,27,30,.7);color:#f7f3ea;border-color:transparent;font-size:14px}
+#son:hover{background:var(--hondo)!important}
+</style>
+<header id="escena">
+<svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Corte de la represa La Aurora de noche, con el embalse a la izquierda y el pueblo a la derecha">
+<defs>
+<linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#081b1e"/><stop offset="1" stop-color="#2c5a5b"/></linearGradient>
+<linearGradient id="gagua" x2="0" y2="1"><stop stop-color="#58b8b0"/><stop offset="1" stop-color="#155055"/></linearGradient>
+<linearGradient id="muro" x2="1"><stop stop-color="#d9d1c0"/><stop offset="1" stop-color="#8f8a7d"/></linearGradient>
+<clipPath id="vaso"><path d="M0 0H622L600 440H0Z"/></clipPath>
+</defs>
+<g id="temblor">
+<rect width="1200" height="440" fill="url(#cielo)"/>
+<path id="rayo" d="M880 0l-34 92 26-4-40 96 22-3-30 70 78-98-26 4 38-76-24 4 24-85z" fill="#f4fbe9"/>
+<path d="M0 210Q120 90 250 170T520 120T800 190T1010 110T1200 180V440H0Z" fill="#1f4548"/>
+<path d="M620 300Q760 190 900 250T1200 200V440H620Z" fill="#163639"/>
+<path d="M0 260Q90 190 190 250T330 330L420 440H0Z" fill="#102c2f"/>
+<g clip-path="url(#vaso)"><g id="agua"><g id="olas"><path d="M-40 6Q0 -4 40 6T120 6T200 6T280 6T360 6T440 6T520 6T600 6T680 6T760 6V460H-40Z" fill="url(#gagua)"/><path d="M-40 6Q0 -4 40 6T120 6T200 6T280 6T360 6T440 6T520 6T600 6T680 6T760 6" fill="none" stroke="#d3f1ea" stroke-width="3"/></g></g></g>
+<path d="M0 330Q120 330 200 385T430 440H0Z" fill="#0c2326"/>
+<path d="M740 408Q900 385 1200 398V440H700Z" fill="#0c2326"/>
+<path id="chorro" d="M690 300Q770 305 806 412L748 414Q742 340 684 326Z" fill="#bfe6df"/>
+<path d="M622 118H672Q690 260 762 440H598Z" fill="url(#muro)"/>
+<path d="M672 118Q690 260 762 440H738Q672 262 656 118Z" fill="#6f6b61"/>
+<path d="M611 210H681M607 270H694M603 330H714M600 390H738" stroke="#a49d8d" stroke-width="2"/>
+<g id="marcas" font-family="Barlow,sans-serif" font-size="15" font-weight="600" fill="#172a2b"></g>
+<path d="M612 104H684V120H612Z" fill="#b9b1a0"/>
+<path d="M628 60H668V104H628Z" fill="#d9d1c0"/><path d="M622 52H674V62H622Z" fill="#d8392b"/><path d="M634 70H662V86H634Z" fill="#ffe9b0"/>
+<path d="M648 52V26" stroke="#d9d1c0" stroke-width="3"/><circle cx="648" cy="24" r="5" fill="#ff5c4c"/>
+<g id="pueblo"></g>
+</g>
+<g id="lluvia"></g>
+</svg>
+<button id="son" type="button">Sonido: sí</button>
+<div id="hud" aria-live="polite"><span>Misión <b id="hM">1/8</b></span><span class="solo">Puntos <b id="hP">0</b></span><span class="solo">Nivel de riesgo <b id="hN">70 %</b></span><div id="barra" class="solo"><i></i></div></div>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) 16px 56px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px clamp(24px,4vw,56px);align-items:start}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:22px}
+.entra{font-size:18px;margin-top:12px;max-width:60ch}
+.eq{display:grid;gap:10px;margin:14px 0}
+.eq label{display:grid;grid-template-columns:56px 1fr;gap:2px 14px;align-items:center;background:var(--papel);border-radius:8px;padding:10px 14px}
+.eq svg{width:56px;height:60px;grid-row:span 3}
+.eq b{font-weight:600}.eq small{font-size:14px;color:var(--gris)}
+input[type=text],select{width:100%;min-height:44px;border:2px solid var(--gris);border-radius:6px;background:#fff;padding:6px 12px;font-size:16px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.reg{display:grid;gap:0;margin-top:12px}
+.reg div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #b9b09c;padding:7px 0}
+.reg b{font-variant-numeric:tabular-nums;text-align:right}
+.meta{color:var(--gris);margin:6px 0 12px}
+.formula{overflow-x:auto;padding:10px 0;font-size:19px}
+#graf{width:100%;height:clamp(230px,32vw,320px);display:block;background:var(--papel);border-radius:8px;margin-top:8px}
+#graf text{font:500 14px Barlow,sans-serif;fill:var(--gris)}
+.paso{background:var(--papel);border-radius:8px;padding:16px;margin-bottom:14px}
+.paso p{margin:6px 0 12px}
+.ops{display:grid;gap:8px}
+.ops button{text-align:left;font-weight:500;overflow-x:auto;padding:8px 14px;border-color:#9c9583}
+.ops button:disabled{opacity:1}
+.ops .si{background:#cfe6de;border-color:var(--ok)}
+.ops .no{background:#f6d5cf;border-color:var(--rojo)}
+.ops .fuera{opacity:.35!important;text-decoration:line-through}
+.res{color:#fff;border-radius:8px;padding:16px;margin-bottom:14px;background:var(--ok)}
+.res.parcial{background:#7a5a12}.res.fallo{background:#a82a1e}
+.res h3{margin-bottom:4px}
+.pista{background:var(--conc2);border-radius:6px;padding:10px 14px;margin-top:12px}
+.pod{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:16px}
+.pod button{font-size:15px;padding:6px 10px;line-height:1.25}
+.pod small{display:block;font-weight:400;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--rojo);height:32px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid #b9b09c}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.gran{font:700 clamp(56px,10vw,96px)/1 "Barlow Condensed","Arial Narrow",sans-serif}
+</style>
+<main id="app"><h1>Embalse La Aurora</h1><p class="entra">Preparando la sala de control…</p></main>
+
+<script src="katex.min.js"></script>
+<script src="motor.js"></script>
+<script>
+{
+const { ROLES, M, riemann, juzgar, puntuar, riesgo, rango, calc, val, PTS, RIESGO, n } = Motor;
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
+const tex = (s, d) => window.katex ? katex.renderToString(s, { output: 'mathml', displayMode: !!d, throwOnError: false }) : esc(s);
+const COL = ['#d8392b', '#2f8f88', '#c79a2b', '#6b5a8e'];
+const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let S = nuevo(), sonido = true, ac;
+function nuevo() { return { fase: 'inicio', jug: ['', '', '', ''], i: 0, pts: 0, nivel: RIESGO.inicio, hist: [], usado: {}, practica: false }; }
+
+/* Escena */
+$('#lluvia').innerHTML = Array.from({ length: 150 }, (_, i) => { const x = (i * 97) % 1280, y = (i * 53) % 640 - 200; return `<line x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + 30}"/>`; }).join('');
+const yN = v => 440 - (v / 100) * 318;
+$('#marcas').innerHTML = [60, 70, 80, 90, 100].map(v => `<path d="M${614 - (v < 80 ? 4 : 0)} ${yN(v)}h12" stroke="#172a2b" stroke-width="2"/><text x="632" y="${yN(v) + 5}">${v}</text>`).join('');
+$('#pueblo').innerHTML = [[850, 392, 34], [894, 388, 26], [930, 391, 40], [980, 389, 30], [1020, 391, 24], [1056, 390, 38], [1104, 391, 28], [1142, 393, 32]].map(([x, y, w], i) => `<path d="M${x} ${y}v-${w * .7}l${w / 2}-${w * .4}l${w / 2} ${w * .4}v${w * .7}z" fill="${i % 2 ? '#3b6264' : '#4d7674'}"/><rect x="${x + w * .3}" y="${y - w * .5}" width="${w * .32}" height="${w * .3}" fill="#ffe9b0"/>`).join('') + '<path d="M962 392v-62l9-20 9 20v62z" fill="#6a8f8b"/><rect x="967" y="340" width="8" height="12" fill="#ffe9b0"/>';
+function escena() {
+  $('#agua').style.transform = `translateY(${yN(Math.min(S.nivel, 101)) - 6}px)`;
+  document.body.classList.toggle('jugando', S.fase !== 'inicio'); document.body.classList.toggle('practica', S.practica);
+  $('#hM').textContent = S.practica ? 'Práctica' : Math.min(S.i + 1, 8) + '/8'; $('#hP').textContent = S.pts; $('#hN').textContent = S.nivel + ' %';
+  const b = $('#barra i'); b.style.width = Math.min(100, S.nivel) + '%'; b.className = S.nivel >= 85 ? 'alto' : '';
+}
+function tono(fs, tipo = 'triangle') {
+  if (!sonido) return; try { ac ??= new AudioContext(); fs.forEach((f, i) => { const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + i * .13; o.type = tipo; o.frequency.value = f; v.gain.setValueAtTime(.12, t); v.gain.exponentialRampToValueAtTime(.001, t + .28); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + .3); }); } catch {}
+}
+$('#son').onclick = e => { sonido = !sonido; e.target.textContent = 'Sonido: ' + (sonido ? 'sí' : 'no'); };
+const busto = i => `<svg viewBox="0 0 56 60" aria-hidden="true"><path d="M6 60Q6 40 28 40T50 60Z" fill="${COL[i]}"/><path d="M28 40L34 60H22Z" fill="#f7f3ea"/><circle cx="28" cy="27" r="13" fill="${['#c98f68', '#e8b993', '#8a5a3c', '#d9a57d'][i]}"/><path d="M13 23Q13 7 28 7T43 23Z" fill="#f2ead8"/><path d="M28 7Q43 7 43 23H33Q35 13 28 7Z" fill="#c9bfa8"/><path d="M10 22H46V26H10Z" fill="${COL[i]}"/><circle cx="23.500" cy="30" r="1.600" fill="#172a2b"/><circle cx="32.500" cy="30" r="1.600" fill="#172a2b"/><path d="M24 35Q28 38 32 35" fill="none" stroke="#172a2b" stroke-width="1.600"/></svg>`;
+
+/* Misiones */
+function abrir(i) {
+  const m = M[i], ops = [0, 1, 2, 3].sort(() => Math.random() - .5);
+  Object.assign(S, { fase: 'mision', i, p: m.make(Math.random), ops, eleg: null, x: m.tipo === 'riemann' ? '' : '', k: 2, regla: 'izq', pista: false, gratis: false, fuera: [], segunda: false, aviso: '', res: null, t0: Date.now() });
+  pintar(true);
+}
+const quien = i => { const J = S.equipo || ['Jugador 1']; return J[i % J.length]; };
+function pintar(sube) {
+  escena();
+  ({ inicio, mision, final }[S.fase])();
+  if (sube) scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' });
+}
+function inicio() {
+  app.innerHTML = `<div class="dos"><section><h1>Embalse La Aurora</h1>
+  <p class="entra">Son las seis de la tarde y la peor tormenta en cincuenta años cae sobre la cuenca. Ustedes son el turno de noche de la represa. Abajo duerme un pueblo de tres mil personas.</p>
+  <p class="entra">Cada decisión de esta noche depende de algo que se acumula: agua, sedimento, energía, concreto. Para acertar hay que integrar.</p>
+  <h3 style="margin-top:22px">Cómo se gana</h3>
+  <div class="reg"><div><span>Llegar al amanecer con el riesgo por debajo de</span><b>100 %</b></div><div><span>Reunir al menos</span><b>${PTS.meta} puntos</b></div></div>
+  <h3 style="margin-top:22px">Puntos por misión</h3>
+  <div class="reg"><div><span>Planteamiento correcto</span><b>+${PTS.plan}</b></div><div><span>Decisión precisa</span><b>+${PTS.perf}</b></div><div><span>Decisión aproximada</span><b>+${PTS.parcial}</b></div><div><span>Misión perfecta en menos de 3 minutos</span><b>+${PTS.rapido}</b></div><div><span>Racha de misiones perfectas</span><b>+${PTS.racha}</b></div><div><span>Pedir pista</span><b>−${-PTS.pista}</b></div></div>
+  <p class="meta" style="margin-top:12px">El riesgo empieza en ${RIESGO.inicio} %. Un acierto lo baja ${-RIESGO.perf}, una aproximación lo sube ${RIESGO.parcial}, un fallo lo sube ${RIESGO.fallo} y un planteamiento errado suma ${RIESGO.plan}.</p></section>
+  <section><h2>El turno de noche</h2><p class="meta">De uno a cuatro jugadores. Se turnan las misiones y comparten los cuatro poderes, que se usan una sola vez.</p>
+  <form id="fEq"><div class="eq">${ROLES.map((r, i) => `<label for="j${i}">${busto(i)}<b>${r.nombre}</b><small>${r.poder}: ${r.efecto}</small><input type="text" id="j${i}" maxlength="24" autocomplete="off" placeholder="Nombre" value="${esc(S.jug[i])}"></label>`).join('')}</div>
+  <div class="fila"><button class="pri" type="submit">Empezar el turno</button></div></form>
+  <h3 style="margin-top:26px">Practicar una misión</h3><p class="meta">Sin puntaje ni riesgo. Sirve para estudiar un tema o mostrarlo en clase.</p>
+  <div class="fila" style="margin-top:0"><select id="pr" aria-label="Misión para practicar" style="flex:1 1 200px;width:auto">${M.map((m, i) => `<option value="${i}">${m.tema}</option>`).join('')}</select><button id="bPr" type="button">Practicar</button></div></section></div>`;
+  ROLES.forEach((_, i) => $('#j' + i).oninput = e => S.jug[i] = e.target.value);
+  $('#fEq').onsubmit = e => { e.preventDefault(); const J = S.jug; S = nuevo(); S.jug = J; S.equipo = J.map(x => x.trim()).filter(Boolean); if (!S.equipo.length) S.equipo = ['Jugador 1']; tono([330, 440, 550]); abrir(0); };
+  $('#bPr').onclick = () => { const J = S.jug, i = +$('#pr').value; S = nuevo(); S.jug = J; S.practica = true; abrir(i); };
+}
+function mision() {
+  const m = M[S.i], p = S.p, R = S.res, ya = S.eleg !== null, O = m.ops(p);
+  app.innerHTML = `<div class="dos"><section><h2>${m.titulo}</h2><p class="meta">${m.hora} h · ${m.tema}${S.practica ? '' : ' · Decide <b>' + esc(quien(S.i)) + '</b>'}</p>
+  <p>${val(m.historia, p)}</p><div class="formula">${tex(m.tex(p), 1)}</div><svg id="graf" role="img" aria-label="Gráfica de la misión"></svg></section>
+  <section>${R ? `<div class="res ${R.res}"><h3>${{ perf: 'Decisión precisa', parcial: 'Por poco', fallo: 'Decisión equivocada' }[R.res]}</h3><p>${R.res === 'parcial' ? 'Se controla el daño, pero el valor no era exacto.' : R.res === 'perf' ? m.bien : m.mal}</p><p style="margin-top:8px"><b>Tu valor: ${n(R.x)} · Valor correcto: ${n(m.ans(p))} ${m.unidad}</b></p>${S.practica ? '' : `<p>${R.pts} puntos · riesgo ${R.dr > 0 ? '+' : '−'}${Math.abs(R.dr)}</p>`}</div>
+  <div class="paso"><h3>Procedimiento</h3>${m.sol(p).map(s => `<div class="formula">${tex(s, 1)}</div>`).join('')}</div>
+  <div class="fila">${S.practica ? '<button class="pri" id="otra">Otros valores</button><button id="menu">Volver al inicio</button>' : `<button class="pri" id="sig">${S.nivel >= RIESGO.tope || S.i === 7 ? 'Ver el amanecer' : 'Siguiente misión'}</button>`}</div>`
+  : `<div class="paso"><h3>Planteamiento</h3><p>${val(m.preg, p)}</p><div class="ops">${S.ops.map(o => `<button data-o="${o}" ${ya || S.fuera.includes(o) ? 'disabled' : ''} class="${S.fuera.includes(o) ? 'fuera' : ya ? (o === 0 ? 'si' : o === S.eleg ? 'no' : '') : ''}">${tex(O[o])}</button>`).join('')}</div>${ya ? `<p style="margin:12px 0 0"><b>${S.eleg === 0 ? 'Planteamiento correcto.' : 'No era esa. La correcta queda marcada en verde: úsala para decidir.'}</b></p>` : ''}</div>
+  <div class="paso" ${ya ? '' : 'style="opacity:.5"'}><h3>Decisión</h3><p>${val(m.orden, p)}</p>${ya ? control(m) : '<p style="margin:0">Primero resuelve el planteamiento.</p>'}${S.aviso ? `<p role="alert" style="margin:10px 0 0;color:#a82a1e"><b>${S.aviso}</b></p>` : ''}</div>
+  ${S.pista ? `<div class="pista"><b>Pista.</b> ${val(m.pista, p)}</div>` : ''}
+  <div class="fila"><button id="bP" ${S.pista ? 'disabled' : ''}>Pedir pista${S.practica ? '' : ' (−40)'}</button>${S.practica ? '<button id="menu">Volver al inicio</button>' : ''}</div>
+  ${S.practica ? '' : `<div class="pod">${ROLES.map((r, i) => `<button data-r="${i}" ${puede(i) ? '' : 'disabled'}>${r.poder}<small>${S.usado[i] ? 'Ya se usó' : i === 1 ? (S.segunda ? 'Lista' : r.nombre) : r.nombre}</small></button>`).join('')}</div>`}`}
+  </section></div>`;
+  app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { S.eleg = +b.dataset.o; tono(S.eleg === 0 ? [523, 659] : [220, 175]); pintar(); });
+  app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => poder(+b.dataset.r));
+  const on = (s, f) => { const e = $(s); if (e) e.onclick = f; };
+  on('#bP', () => { S.pista = true; pintar(); });
+  on('#menu', () => { const J = S.jug; S = nuevo(); S.jug = J; pintar(true); });
+  on('#otra', () => abrir(S.i));
+  on('#sig', () => { if (S.nivel >= RIESGO.tope || S.i === 7) { S.fase = 'final'; pintar(true); } else abrir(S.i + 1); });
+  if (ya && !R) atar(m);
+  grafica(R ? 0 : 1); if (R) animar();
+}
+function control(m) {
+  if (m.tipo === 'riemann') return `<label for="k"><b id="kT"></b></label><input type="range" id="k" min="1" max="6" step="1" value="${S.k}"><div class="tabs" role="group" aria-label="Punto de medición">${[['izq', 'Al inicio'], ['med', 'En la mitad'], ['der', 'Al final']].map(([v, t]) => `<button type="button" data-g="${v}" aria-pressed="${S.regla === v}">${t}</button>`).join('')}</div><p style="margin-top:12px">Volumen estimado: <b id="est"></b></p><button class="pri" id="ok">Confirmar estimación</button>`;
+  return `<form id="fx"><label for="x">Valor en ${m.unidad}</label><input type="text" id="x" autocomplete="off" inputmode="${m.tipo === 'int' ? 'numeric' : 'text'}" placeholder="Número o cuenta, por ejemplo 3*ln(4)" value="${esc(S.x)}"><p id="vx" class="meta" style="min-height:24px"></p><button class="pri" type="submit">Confirmar decisión</button></form>`;
+}
+function atar(m) {
+  if (m.tipo === 'riemann') {
+    const v = () => { $('#kT').textContent = `Lecturas: ${S.k}`; $('#est').textContent = n(riemann(m, S.p, S.k, S.regla)) + ' miles de m³'; app.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === S.regla)); grafica(1); };
+    $('#k').oninput = e => { S.k = +e.target.value; v(); };
+    app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.regla = b.dataset.g; v(); });
+    $('#ok').onclick = () => decidir(riemann(m, S.p, S.k, S.regla)); v(); return;
+  }
+  const x = $('#x'), v = () => { S.x = x.value; const r = calc(S.x); $('#vx').textContent = S.x.trim() && !isNaN(r) && !/^[\d.,\s]+$/.test(S.x) ? '= ' + n(r, 3) : ''; };
+  x.oninput = v; v();
+  $('#fx').onsubmit = e => { e.preventDefault(); const r = calc(S.x); if (isNaN(r)) { S.aviso = 'No se entiende ese valor. Escribe un número o una cuenta como 5*(4-exp(-2)).'; return pintar(); } decidir(r); };
+}
+const puede = i => !S.usado[i] && !S.res && [S.eleg === null, !S.segunda, S.nivel > RIESGO.inicio - 30, !S.pista][i];
+function poder(i) {
+  if (!puede(i)) return; S.usado[i] = true; tono([440, 660, 880]);
+  if (i === 0) S.fuera = [1, 2, 3].sort(() => Math.random() - .5).slice(0, 2);
+  if (i === 1) S.segunda = true;
+  if (i === 2) { S.nivel += RIESGO.refuerzo; }
+  if (i === 3) { S.pista = true; S.gratis = true; }
+  pintar();
+}
+function decidir(x) {
+  const m = M[S.i], res = juzgar(m, S.p, x);
+  if (res !== 'perf' && S.segunda) { S.segunda = false; S.aviso = 'Ese valor no era preciso. La segunda maniobra te deja corregirlo ahora.'; tono([220, 330]); return pintar(); }
+  S.aviso = '';
+  const u = S.hist.at(-1), o = { plan: S.eleg === 0, res, seg: Math.round((Date.now() - S.t0) / 1000), pista: S.pista && !S.gratis, racha: !!u && u.plan && u.res === 'perf' };
+  const pts = S.practica ? 0 : puntuar(o), dr = S.practica ? 0 : riesgo(o);
+  S.pts += pts; S.nivel = Math.max(0, S.nivel + dr); S.res = { x, res, pts, dr };
+  if (!S.practica) S.hist.push({ ...o, i: S.i, quien: quien(S.i), pts, x, ans: m.ans(S.p), nivel: S.nivel });
+  tono(res === 'perf' ? [523, 659, 784] : res === 'parcial' ? [440, 494] : [196, 165, 131], res === 'fallo' ? 'sawtooth' : 'triangle');
+  const c = res === 'fallo' ? $('#temblor') : $('#chorro'); c.classList.add('on'); setTimeout(() => c.classList.remove('on'), res === 'fallo' ? 1500 : 3500);
+  pintar(true);
+}
+
+/* Gráfica */
+let cuadro;
+function animar() { cancelAnimationFrame(cuadro); if (quieto) return grafica(1); const t0 = performance.now(), f = t => { const k = Math.min(1, (t - t0) / 1400); grafica(k); if (k < 1 && S.res) cuadro = requestAnimationFrame(f); }; cuadro = requestAnimationFrame(f); }
+function grafica(av) {
+  const s = $('#graf'); if (!s) return; const m = M[S.i], p = S.p, W = s.clientWidth || 500, H = s.clientHeight || 280, L = m.id === 'volumen' ? 58 : 46, B = 34, [a, b] = m.I, R = S.res, vol = m.id === 'volumen';
+  let mx = 0; for (let i = 0; i <= 60; i++) { const t = a + (b - a) * i / 60; mx = Math.max(mx, m.f(t, p), m.g ? m.g(t, p) : 0); } mx *= 1.15; const mn = vol ? -mx : 0;
+  const X = t => L + (t - a) / (b - a) * (W - L - 16), Y = v => 28 + (mx - v) / (mx - mn) * (H - B - 28);
+  const cur = (f, t0, t1) => Array.from({ length: 61 }, (_, i) => { const t = t0 + (t1 - t0) * i / 60; return X(t).toFixed(1) + ' ' + Y(f(t, p)).toFixed(1); });
+  let o = ''; const paso = [1, 2, 5, 10, 20, 50].find(q => mx / q <= 6) || 100;
+  for (let v = 0; v <= mx; v += paso) o += `<path d="M${L} ${Y(v)}H${W - 16}" stroke="#d9d2c2"/><text x="${L - (vol ? 20 : 7)}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`;
+  for (let t = a; t <= b; t++) o += `<text x="${X(t)}" y="${H - 11}" text-anchor="middle">${t}</text>`;
+  const lim = m.id === 'area' ? 6 - p.k : m.id === 'limite' ? p.T : b;
+  if (m.tipo === 'riemann' && S.eleg !== null) { const h = (b - a) / S.k, d = { izq: 0, med: .5, der: 1 }[S.regla]; for (let i = 0; i < S.k; i++) { const t = a + (i + d) * h, v = m.f(t, p); o += `<rect x="${X(a + i * h)}" y="${Y(v)}" width="${X(a + h) - X(a)}" height="${Y(0) - Y(v)}" fill="#3d9c97" fill-opacity=".45" stroke="#1d6f62"/><circle cx="${X(t)}" cy="${Y(v)}" r="5" fill="#d8392b"/>`; } }
+  else if (R && av > 0) { const T = a + (lim - a) * av, abajo = m.g ? cur(m.g, a, T).reverse() : vol ? cur((t, q) => -m.f(t, q), a, T).reverse() : [X(T) + ' ' + Y(0), X(a) + ' ' + Y(0)]; o += `<path d="M${cur(m.f, a, T).join('L')}L${abajo.join('L')}Z" fill="#3d9c97" fill-opacity=".5"/>`; }
+  if (vol) { o += `<path d="M${cur((t, q) => -m.f(t, q), a, b).join('L')}" fill="none" stroke="#172a2b" stroke-width="2" stroke-dasharray="5 5"/>`; for (const t of [0, 2, 4]) { const r = m.f(t, p); o += `<ellipse cx="${X(t)}" cy="${Y(0)}" rx="${8 + r}" ry="${Y(0) - Y(r)}" fill="none" stroke="#4e5d5b" stroke-width="1.500"/>`; } }
+  o += `<path d="M${L} ${Y(0)}H${W - 16}" stroke="#172a2b" stroke-width="2"/>`;
+  if (m.g) o += `<path d="M${cur(m.g, a, b).join('L')}" fill="none" stroke="#d8392b" stroke-width="3"/><text x="${X(b) - 4}" y="${Y(m.g(b, p)) - 10}" text-anchor="end" style="fill:#b92c20">d(t)</text><text x="${X(2)}" y="${Y(m.f(2, p)) - 10}" text-anchor="end" style="fill:#172a2b">g(t)</text>`;
+  o += `<path d="M${cur(m.f, a, b).join('L')}" fill="none" stroke="#172a2b" stroke-width="3"/><text x="10" y="18">${m.ejeY}</text><text x="${W - 16}" y="18" text-anchor="end">Eje horizontal: ${m.ejeX || 't (horas)'}</text>`;
+  if (R && m.id === 'limite') o += `<path d="M${X(p.T)} 28V${Y(0)}" stroke="#d8392b" stroke-width="2"/><text x="${X(p.T) - 6}" y="44" text-anchor="end" style="fill:#b92c20">desborde</text>`;
+  s.innerHTML = o;
+}
+new ResizeObserver(() => { if (S.fase === 'mision') grafica(1); }).observe(app);
+
+function final() {
+  const gana = S.nivel < RIESGO.tope && S.hist.length === 8 && S.pts >= PTS.meta, cae = S.nivel >= RIESGO.tope, J = {};
+  S.hist.forEach(h => J[h.quien] = (J[h.quien] || 0) + h.pts);
+  const nom = { perf: 'Precisa', parcial: 'Aproximada', fallo: 'Fallida' };
+  app.innerHTML = `<div class="dos"><section><h1>${cae ? 'El muro cedió' : gana ? 'Amanece y el muro sigue en pie' : 'Amanece, pero el turno queda en revisión'}</h1>
+  <p class="entra">${cae ? 'El riesgo llegó al 100 % antes del amanecer. Revisen en qué misión se perdió más nivel y vuelvan a intentarlo: los valores cambian en cada partida.' : gana ? 'La tormenta se aleja. El pueblo despierta sin saber que esta noche lo sostuvo una cadena de integrales.' : `La represa resistió, pero hacían falta ${PTS.meta} puntos para validar el turno.`}</p>
+  <p class="gran" style="margin-top:18px">${S.pts}</p><p>puntos · ${rango(S.pts, S.nivel)} · riesgo final ${S.nivel} %</p>
+  <div class="reg">${Object.entries(J).map(([q, v]) => `<div><span>${esc(q)}</span><b>${v}</b></div>`).join('')}</div>
+  <div class="fila"><button class="pri" id="rep">Jugar otra vez</button><button id="cop">Copiar resultados</button></div><p id="cM" class="meta" role="status"></p></section>
+  <section><h2>Bitácora del turno</h2><div class="scroll"><table><thead><tr><th>Misión</th><th>Decisión</th><th class="num">Tiempo</th><th class="num">Puntos</th></tr></thead><tbody>${S.hist.map(h => `<tr><td>${M[h.i].tema}<br><small style="color:var(--gris)">${esc(h.quien)} · planteamiento ${h.plan ? 'correcto' : 'errado'}</small></td><td>${nom[h.res]}</td><td class="num">${h.seg} s</td><td class="num">${h.pts}</td></tr>`).join('')}</tbody></table></div></section></div>`;
+  $('#rep').onclick = () => { const q = S.jug; S = nuevo(); S.jug = q; pintar(true); };
+  $('#cop').onclick = async () => { const t = ['Misión\tJugador\tPlanteamiento\tDecisión\tValor dado\tValor correcto\tTiempo (s)\tPuntos\tRiesgo (%)', ...S.hist.map(h => [M[h.i].tema, h.quien, h.plan ? 'Correcto' : 'Errado', nom[h.res], n(h.x), n(h.ans), h.seg, h.pts, h.nivel].join('\t')), `Total\t\t\t\t\t\t\t${S.pts}\t${S.nivel}`].join('\n'); try { await navigator.clipboard.writeText(t); $('#cM').textContent = 'Resultados copiados. Se pueden pegar en Excel o Word.'; } catch { $('#cM').textContent = 'No se pudo copiar. Toma una captura de la bitácora.'; } };
+}
+window.claude?.hot?.snapshot?.(() => S);
+const arranca = d => { if (d && d.fase) S = d; pintar(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(arranca) : arranca(window.claude?.hot?.data);
+window.__S = () => S;
+}
+</script>
+</body>
+</html>
